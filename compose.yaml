@@ -1,0 +1,28 @@
+# 開発用の Oracle Database（Oracle Database 23ai Free）
+#
+# 起動: docker compose up -d
+# 停止: docker compose down        （データは volume に残る）
+# 全部消す: docker compose down -v  （データも消える）
+#
+# 起動して「healthy」になるまで、初回は1〜2分かかる（docker compose ps で確認）
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: oracle # SYS / SYSTEM のパスワード（開発用）
+      APP_USER: dormapp # アプリが使うユーザー（FREEPDB1 の中に作られる）
+      APP_USER_PASSWORD: dormapp
+      TZ: Asia/Tokyo # 当番は「今日」で切り替わるので、DB の時刻も日本時間にする
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  oracle-data:
